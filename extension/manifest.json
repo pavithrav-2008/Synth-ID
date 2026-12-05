@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Synth-ID Live Shield",
+  "version": "0.2.0",
+  "description": "Flags cloned voices and swapped faces in browser video calls. Analysed locally; nothing is recorded.",
+  "permissions": ["tabCapture", "offscreen", "activeTab", "scripting", "storage"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Synth-ID: start or stop the live check on this tab (Alt+Shift+S)" },
+  "commands": {
+    "toggle-check": {
+      "suggested_key": { "default": "Alt+Shift+S", "mac": "Alt+Shift+S" },
+      "description": "Start or stop the Synth-ID live check on this tab"
+    }
+  }
+}

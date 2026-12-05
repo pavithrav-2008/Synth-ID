@@ -1,0 +1,64 @@
+# Shared configuration for Person A (protect/) and Person B (eval/, demo/).
+# Add keys rather than renaming existing ones; eval/config.py fills in anything missing.
+seed: 0
+image_size: 512          # short side resized to this, then centre-cropped (square)
+eps_255: 8               # L-inf budget in 1/255 units (8 means 8/255)
+data_dir: data/images    # the shared test image set
+
+models:
+  vae: stabilityai/sd-vae-ft-mse                    # same encoder weights as the SD 1.x VAE
+  vae_subfolder: null
+  clip: openai/clip-vit-base-patch32
+  sd: stable-diffusion-v1-5/stable-diffusion-v1-5   # img2img editor and diffusion purifier
+
+codec:                   # eval/codec.py  CodecConfig (used when quality=None)
+  quality_range: [30, 95]
+  subsampling: "420"     # "420" (what Pillow/most platforms use) or "444"
+  rounding: ste          # ste (exact forward) or cubic (Shin & Song DiffJPEG)
+  p_double_jpeg: 0.25    # chance of an earlier JPEG pass (re-upload chain)
+  augment:
+    p_resized_crop: 0.5
+    crop_scale: [0.7, 1.0]
+    p_rescale: 0.5
+    rescale_range: [0.5, 1.0]
+    p_shift: 0.5
+    max_shift: 8
+    p_screenshot: 0.15
+    screenshot_scale: [0.8, 1.25]
+    p_blur: 0.15
+    blur_sigma: [0.3, 1.0]
+    p_noise: 0.3
+    noise_std: [0.0, 0.02]
+
+eval:                    # eval/harness.py + eval/transforms.py
+  jpeg_qualities: [30, 40, 50, 60, 70, 75, 80, 90, 95]
+  webp_qualities: [50, 75, 90]
+  rescale_factors: [0.5, 0.75]
+  crop_fractions: [0.5, 0.75, 0.9]
+  blur_sigmas: [0.5, 1.0, 2.0]
+  size_qualities: [75, 90, 95]       # file-size delta measured at these JPEG qualities
+  diffusion_strengths: [0.1, 0.2]    # only with --diffusion-purifier
+  editor_prompt: "a photo, oil painting style"
+  editor_strength: 0.5
+
+synthid:                 # end-to-end pipeline (synthid/pipeline.py Settings)
+  eps_255: 10            # TOTAL L-inf budget per pixel for image/video (PRD range 8-12)
+  wm_strength_255: 3     # owner-ID watermark share; PGD gets eps - ceil(wm) = 7
+  disrupt: auto          # auto: images whenever torch is installed, video only with CUDA
+  preset: pipeline       # configs/protect/pipeline.json (GPU) | fast (CPU) | codec_eot | baseline
+  use_codec: true        # Person B's CodecLayer inside Person A's PGD loop
+  ensemble: null         # e.g. "sd_vae_ft_mse=1,sdxl_vae=1,clip_laion_b32=0.5" (protect/ensemble.py); null = SD VAE only
+  tile: 512              # PGD tile size; constant memory for large images
+  audio_wm_snr_db: -18   # audio mark level per time-frequency cell, relative to the host
+  audio_disrupt_snr_db: -20
+  voice_disrupt: auto    # needs speechbrain (ECAPA-TDNN speaker encoder)
+  gop_seconds: 2
+  video_mask_floor: 0.6   # video mask is flatter: codec AQ starves textured regions
+  video_crf: 18
+  video_pgd_preset: video  # PGD preset for video keyframes (fast, 30 iters)
+  video_pgd_side: 512    # PGD on keyframes downscaled to this short side (0 = full res, ~12x slower at 1080p)
+  match_bitrate: true    # cap at source bitrate * (1 + video_size_allowance) ...
+  video_size_allowance: 0.0
+  video_min_bpp: 0.03    # ... never below this floor: survival is priority 1, size priority 3
+  retention_days: 365
+  delete_original: false

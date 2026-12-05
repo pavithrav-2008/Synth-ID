@@ -1,0 +1,19 @@
+{
+  "eps": 0.03137254901960784,
+  "iters": 300,
+  "step_size": 0.00392156862745098,
+  "step_schedule": "cosine",
+  "min_step_frac": 0.1,
+  "mode": "target",
+  "dist": "l2",
+  "target": "gray",
+  "hybrid_weight": 0.5,
+  "random_start": true,
+  "quality_range": [30, 95],
+  "eot_samples": 2,
+  "resize_range": [0.75, 1.0],
+  "max_shift": 4,
+  "grad_smooth": 3,
+  "seed": 0,
+  "log_every": 25
+}

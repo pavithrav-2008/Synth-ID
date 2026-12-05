@@ -1,0 +1,46 @@
+# Live deepfake detector (detect/). Paths are relative to the repo root.
+# Privacy: nothing here enables recording. Audio and frames live only in RAM ring buffers.
+
+server:
+  host: 127.0.0.1        # localhost only: the call never leaves this machine
+  port: 8765
+  tick_seconds: 1.0      # one verdict per second
+
+audio:
+  sample_rate: 16000
+  window_seconds: 3.0    # rolling window scored each tick
+  min_seconds: 1.0       # wait for at least this much audio before scoring
+  min_speech_ratio: 0.2  # skip windows that are mostly silence (energy VAD)
+  vad_db: -45
+  fast_model: null       # optional stage-1 ONNX (e.g. exported mel model); null = VAD gate only
+  accurate_model: models/audio/w2v2/w2v2.onnx   # FTIMSDeepFake/deepfake-audio-detector w2v2/
+  fake_index: 1          # which output index means FAKE; confirm with scripts/run_detect_file.py
+  activation: auto       # auto | softmax | sigmoid | prob
+  gate: 0.4              # stage-1 score above this goes to the accurate model
+
+video:
+  # DFDC-winner EfficientNet-B7 (selimsef/dfdc_deepfake_challenge), made by
+  # scripts/export_dfdc_b7.py. For another model, change normalize/activation/margin to match it.
+  model: models/face/dfdc_b7.onnx
+  input_size: null       # null = read from the ONNX input shape (380 for this model)
+  normalize: imagenet    # 0_1 | imagenet | raw255
+  fake_index: 1
+  activation: sigmoid    # this model outputs one logit
+  margin: 0.33           # crop padding around the face (the model was trained with w/3)
+  frames_per_tick: 1     # newest frames scored per second; lower it if ticks lag
+  heatmap_every_seconds: 5   # live heatmaps refresh in the background at most this often
+  min_face: 48           # px, ignore smaller faces
+  max_faces: 4
+  heatmap_threshold: 0.6 # only build a heatmap for faces scoring above this
+  heatmap_grid: 3        # 3x3 occlusion grid (4 = finer but ~2x slower)
+
+fusion:
+  w_audio: 0.5
+  w_video: 0.5
+  alpha: 0.5             # EMA smoothing (higher = faster reaction)
+  amber: 0.5
+  red: 0.7
+  hold_ticks: 2          # consecutive ticks above a threshold before escalating
+  clear_ticks: 3         # consecutive ticks below before de-escalating
+
+timeline_max_seconds: 7200   # per-second scores kept in RAM during a call (numbers only)

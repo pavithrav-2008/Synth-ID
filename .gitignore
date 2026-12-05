@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+results/
+.gradio/
+data/images/*
+!data/images/README.txt
+*.whl
+.env
+.claude/settings.local.json
+models/

@@ -1,0 +1,50 @@
+.sid-panel {
+  position: fixed; top: 16px; right: 16px; z-index: 2147483647; width: 272px;
+  background: rgba(17, 24, 39, 0.96); color: #f9fafb; border-radius: 12px; padding: 10px 12px;
+  font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.sid-panel ul { list-style: none; margin: 0; padding: 0; }
+.sid-panel p { margin: 0; }
+.sid-head { display: flex; align-items: center; gap: 8px; }
+.sid-badge { flex: 1; display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: 15px;
+  padding: 6px 10px; border-radius: 8px; }
+.sid-badge-icon { display: inline-block; min-width: 1em; text-align: center; }
+.sid-badge.sid-idle { background: #374151; }
+.sid-badge.sid-green { background: #15803d; }
+.sid-badge.sid-amber { background: #b45309; }
+.sid-badge.sid-red { background: #b91c1c; }
+/* Short pulse (3 x 1 s, under the 5 s limit) and only for users who haven't asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .sid-badge.sid-red { animation: sid-pulse 1s ease-in-out 3; }
+}
+@keyframes sid-pulse { 50% { box-shadow: 0 0 0 4px rgba(239, 68, 68, .45); } }
+.sid-close { background: none; border: 0; color: #d1d5db; font-size: 20px; line-height: 1; cursor: pointer;
+  min-width: 32px; min-height: 32px; border-radius: 6px; }
+.sid-close:hover { background: rgba(255,255,255,.1); }
+.sid-panel button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.sid-scores { margin: 8px 0 4px; color: #e5e7eb; white-space: pre-wrap; }
+.sid-label { color: #d1d5db; margin: 6px 0 2px; }
+.sid-bars { display: block; width: 240px; height: 36px; background: rgba(255,255,255,.06); border-radius: 4px; }
+.sid-seg { font-variant-numeric: tabular-nums; }
+.sid-seg.sid-red { color: #fca5a5; }
+.sid-seg.sid-amber { color: #fcd34d; }
+.sid-faces-text { margin-top: 6px !important; color: #e5e7eb; }
+.sid-heat-item { margin-top: 6px; }
+.sid-grid { display: grid; width: 72px; height: 72px; gap: 1px; background: #374151; border-radius: 3px; overflow: hidden; }
+.sid-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 6px; }
+.sid-note { color: #d1d5db; font-size: 12px; }
+.sid-export { background: #374151; color: #f9fafb; border: 1px solid #6b7280; border-radius: 6px;
+  padding: 6px 10px; min-height: 32px; cursor: pointer; font: inherit; }
+.sid-export:hover { background: #4b5563; }
+/* visible only to screen readers */
+.sid-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.sid-faces { position: fixed; inset: 0; pointer-events: none; z-index: 2147483646; }
+.sid-face { position: absolute; border: 3px solid; border-radius: 6px; box-sizing: border-box; }
+.sid-face.sid-green { border-color: #22c55e; border-style: solid; }
+.sid-face.sid-amber { border-color: #f59e0b; border-style: dashed; }
+.sid-face.sid-red { border-color: #ef4444; border-style: double; border-width: 5px; }
+.sid-face-tag {
+  position: absolute; top: -22px; left: -2px; background: rgba(17,24,39,.92); color: #fff;
+  font: 12px system-ui, sans-serif; padding: 1px 6px; border-radius: 4px; white-space: nowrap;
+}

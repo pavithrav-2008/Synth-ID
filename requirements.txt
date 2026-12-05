@@ -1,0 +1,17 @@
+# Install torch first for your GPU, e.g. (RTX 50xx needs CUDA 12.8+ builds):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+numpy
+pillow
+matplotlib
+pyyaml
+pytest
+scipy
+cryptography
+# system: ffmpeg + ffprobe on PATH (video / audio)
+# optional voice disruption: pip install speechbrain
+lpips
+gradio
+diffusers
+transformers
+accelerate
+safetensors
